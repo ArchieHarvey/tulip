@@ -20,7 +20,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      display: block
+      display: block;
+      touch-action: none
     }
   </style>
 </head>
@@ -283,13 +284,20 @@ void main(){
     addEventListener('resize', resize); resize();
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; });
+    let follow = 3;                               // how quickly the view catches up with the pointer
+    function aim(e) {
+      follow = e.pointerType === 'mouse' ? 3 : 20;  // soft glide for a mouse, near-instant for a finger
+      mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1;
+    }
+    addEventListener('pointerdown', aim);
+    addEventListener('pointermove', aim);
     let paused = false, t = 0, last = performance.now();
     addEventListener('keydown', e => { if (e.key === ' ') { paused = !paused; e.preventDefault(); } });
 
     function frameLoop(now) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!paused) t += dt;
-      mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
+      const ease = 1 - Math.exp(-follow * dt);      // same speed at any frame rate
+      mouse.x += (mouse.tx - mouse.x) * ease; mouse.y += (mouse.ty - mouse.y) * ease;
       const ay = Math.sin(t * 0.23) * 0.10 + mouse.x * 0.28, ax = Math.sin(t * 0.17 + 1) * 0.04 + mouse.y * 0.16;
       const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
       const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
