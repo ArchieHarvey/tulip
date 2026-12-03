@@ -1,4 +1,4 @@
-# Tulip Point-Lines
+# Digital Tulips
 
 Animated 3D tulips drawn with points and fine lines, using plain JavaScript and WebGL. No libraries or build step.
 
