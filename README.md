@@ -10,3 +10,6 @@ Open `index.html` in a browser.
 
 - Move the mouse to tilt the view
 - Press space to pause
+- Press R, double-click or double-tap to watch them grow again
+
+By theAscenders.
